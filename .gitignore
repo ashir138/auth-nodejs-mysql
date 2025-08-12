@@ -1,0 +1,35 @@
+# Node modules
+node_modules/
+
+# Environment variables
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+dist/
+build/
+
+# Uploaded files (optional - if you don’t want to track user uploads)
+test/
+
+# VSCode settings (optional)
+.vscode/
+
+# Mac system files
+Icon?
+
+# NPM cache
+.npm/
+
+# Coverage reports (if using testing)
+coverage/
