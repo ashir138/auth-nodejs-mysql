@@ -4,12 +4,14 @@ const User = require('../model/User');
 const Otp = require('../model/Otp'); 
 const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
+const crypto = require('crypto');
 
 dotenv.config();
-const JWT_SECRET = 'secret';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 function generateOTP() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
+    return otp;
 }
 
 function sendotp(email, otp) {
@@ -172,9 +174,9 @@ const Login = async (req, res) => {
         }
 
         const token = jwt.sign(
-            { id: user.id, email: user.email },
+            { id: user.id, email: user.email, role: user.role },
             JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: process.env.TOKEN_EXPIRES_TIME }
         );
 
         res.status(201).send({
@@ -292,4 +294,23 @@ const verifyPasswordOtp = async (req, res) => {
     }
 };
 
-module.exports = { Signup, Login, verifyOtp, forgetPassword, verifyPasswordOtp };
+const profile = async (req, res) => {
+    const userId = req.user.id;
+    const user = await User.findOne({
+        where: { id: userId }
+    });
+    if(req.user.role == 'admin'){
+        res.status(201).send({
+            success: true,
+            message: `Welcome to Admin Panel`,
+            user
+        });
+    }
+    res.status(201).send({
+        success: true,
+        message: `Welcome to User Panel`,
+        user
+    });
+};
+
+module.exports = { Signup, Login, verifyOtp, forgetPassword, verifyPasswordOtp, profile};

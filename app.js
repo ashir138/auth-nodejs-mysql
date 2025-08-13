@@ -11,7 +11,9 @@ app.use('/', (req, res) => {
     res.send(`<h1>Running</h1>`)
 })
 
-sequelize.sync()
+
+
+sequelize.sync({alter: true})
   .then(() => {
     app.listen(8080, () => {
       console.log('Server running at http://localhost:8080');

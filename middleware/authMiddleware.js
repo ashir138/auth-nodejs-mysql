@@ -1,5 +1,9 @@
 const jwt = require('jsonwebtoken');
-const JWT_SECRET = 'secret';
+const dotenv = require('dotenv');
+
+
+dotenv.config();
+const JWT_SECRET = process.env.JWT_SECRET;
 
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
@@ -19,8 +23,8 @@ const authenticateToken = (req, res, next) => {
     jwt.verify(token, JWT_SECRET, (err, user) => {
         if(err){
             return res.status(403).send({
-                success: failed,
-                message: `Invalid Tokens: ${err}`
+                success: false,
+                err
             })
         }
         req.user = user;
@@ -28,4 +32,16 @@ const authenticateToken = (req, res, next) => {
     })
 }
 
-module.exports = authenticateToken
+const authorizeRole = (...alowedRoles) => {
+    return (req, res, next) => {
+        if (!alowedRoles.includes(req.user.role)){
+            return res.status(401).send({
+                success: false,
+                message: "Access denied!"
+            })
+        }
+        next();
+    }
+}
+
+module.exports = {authenticateToken, authorizeRole};
